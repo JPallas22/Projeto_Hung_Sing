@@ -15,16 +15,27 @@
 
         <div class="mb-3">
           <label class="form-label">Horários que continuarão disponíveis nesse dia</label>
+
+          <div class="mb-2">
+            <label class="form-label">Filtrar por horário</label>
+            <select id="filtroHorario" class="form-select form-select-sm" style="max-width: 200px;">
+              <option value="">Todos os horários</option>
+              {% for grupo in horarios|groupby('hora') %}
+                <option value="{{ grupo.grouper }}">{{ grupo.grouper }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
           <div class="row">
             {% for h in horarios %}
-              <div class="col-md-3">
-                <div class="form-check">
-                  <input class="form-check-input" type="checkbox" name="horarios" value="{{ h.hora }}" id="h{{ loop.index }}">
-                  <label class="form-check-label" for="h{{ loop.index }}">
-                    {{ h.hora }} — {{ h.dia_semana }} ({{ h.faixa }})
-                  </label>
-                </div>
+            <div class="col-md-3 horario-item" data-dia="{{ h.dia_semana }}" data-hora="{{ h.hora }}">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="horarios" value="{{ h.hora }}" id="h{{ loop.index }}">
+                <label class="form-check-label" for="h{{ loop.index }}">
+                  {{ h.hora }} — {{ h.dia_semana }} ({{ h.faixa }})
+                </label>
               </div>
+            </div>
             {% endfor %}
           </div>
         </div>
@@ -37,24 +48,35 @@
 
     <h5>Bloqueios atuais</h5>
     {% if bloqueios %}
-      <table class="table table-bordered mt-3">
+    <table class="table table-bordered mt-3">
         <thead>
-          <tr>
-            <th>Data</th>
-            <th>Horários liberados</th>
-          </tr>
+            <tr>
+                <th>Data</th>
+                <th>Horários liberados</th>
+                <th>Ações</th>
+            </tr>
         </thead>
         <tbody>
-          {% for data, horarios in bloqueios.items() %}
-          <tr>
-            <td>{{ data }}</td>
-            <td>{{ horarios | join(', ') if horarios else 'Nenhum (todas as aulas canceladas)' }}</td>
-          </tr>
-          {% endfor %}
+            {% for data, horarios in bloqueios.items() %}
+            <tr>
+                <td>{{ data }}</td>
+                <td>{{ horarios | join(', ') if horarios else 'Nenhum (todas as aulas canceladas)' }}</td>
+                <td>
+                    <form method="post"
+                          action="{{ url_for('remover_bloqueio', data=data) }}"
+                          style="display:inline;"
+                          onsubmit="return confirm('Tem certeza que deseja remover o bloqueio deste dia?');">
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            Excluir bloqueio
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
         </tbody>
-      </table>
+    </table>
     {% else %}
-      <div class="alert alert-info mt-3">Nenhum bloqueio cadastrado.</div>
+    <div class="alert alert-info mt-3">Nenhum bloqueio cadastrado.</div>
     {% endif %}
 
     <div class="mt-4">
@@ -62,5 +84,52 @@
     </div>
   </div>
 </div>
+
+<script>
+  (function () {
+    const inputData = document.querySelector('input[name="data"]');
+    const itens = document.querySelectorAll('.horario-item');
+    const filtroHorario = document.getElementById('filtroHorario');
+
+    if (!inputData || !itens.length) return;
+
+    function aplicarFiltros() {
+      const valorData = inputData.value;
+      const valorHora = filtroHorario ? filtroHorario.value : '';
+
+      let diaSelecionado = null;
+
+      if (valorData) {
+        const d = new Date(valorData + 'T00:00:00');
+        const idx = d.getDay();
+        const diasPt = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+        diaSelecionado = diasPt[idx];
+      }
+
+      itens.forEach(el => {
+        const dia = el.dataset.dia;
+        const hora = el.dataset.hora;
+
+        const diaOk = !diaSelecionado || dia === diaSelecionado;
+        const horaOk = !valorHora || hora === valorHora;
+
+        if (diaOk && horaOk) {
+          el.style.display = '';
+        } else {
+          el.style.display = 'none';
+        }
+      });
+    }
+
+    inputData.addEventListener('change', aplicarFiltros);
+    if (filtroHorario) {
+      filtroHorario.addEventListener('change', aplicarFiltros);
+    }
+
+    if (inputData.value) {
+      aplicarFiltros();
+    }
+  })();
+</script>
 
 {% endblock %}

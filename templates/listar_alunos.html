@@ -35,7 +35,7 @@
                             <td>{{ aluno.nome }}</td>
                             <td>{{ aluno.faixa }}</td>
                             <td>
-                                <a class="btn btn-warning btn-sm" href="{{ url_for('editar_aluno', aluno_id=aluno.id) }}">Editar</a>
+                                <a href="{{ url_for('editar_aluno', aluno_id=aluno.id) }}" class="btn btn-primary">Editar</a>
                                 <a class="btn btn-danger btn-sm" href="{{ url_for('excluir_aluno', aluno_id=aluno.id) }}" onclick="return confirm('Deseja excluir este aluno?')">Excluir</a>
                             </td>
                         </tr>

@@ -764,16 +764,32 @@ def editar_aluno(aluno_id):
     aluno = Aluno.query.get_or_404(aluno_id)
 
     if request.method == 'POST':
+        aluno.numero_aluno = request.form['numero_aluno']
         aluno.nome = request.form['nome']
-        aluno.idade = request.form['idade']
+        aluno.cpf = request.form['cpf']
+        aluno.data_nascimento = request.form['data_nascimento']
         aluno.email = request.form['email']
-        senha = request.form['senha']
+        aluno.telefone = request.form['telefone']
+        aluno.faixa = request.form['faixa']
 
+        idade_str = request.form.get('idade')
+        aluno.idade = int(idade_str) if idade_str else None
+
+        aluno.endereco = request.form.get('endereco') or None
+        aluno.cidade = request.form.get('cidade') or None
+        aluno.estado = request.form.get('estado') or None
+        aluno.nome_pai = request.form.get('nome_pai') or None
+        aluno.nome_mae = request.form.get('nome_mae') or None
+        aluno.rg = request.form.get('rg') or None
+        aluno.estado_civil = request.form.get('estado_civil') or None
+
+        # Atualizar código de acesso, se preenchido
         novo_codigo = request.form.get('codigo_acesso', '').strip()
         if novo_codigo:
             aluno.set_codigo_acesso(novo_codigo)
 
         db.session.commit()
+        flash("Aluno atualizado com sucesso!", "success")
         return redirect(url_for('listar_alunos'))
 
     return render_template('editar_aluno.html', aluno=aluno)
@@ -877,6 +893,20 @@ def gerenciar_bloqueios():
         horarios=Horario.query.order_by(Horario.dia_semana, Horario.hora).all(),
         data_hoje=data_hoje
     )
+
+@app.route('/remover_bloqueio/<data>', methods=['POST'])
+@login_required
+def remover_bloqueio(data):
+    bloqueios = load_cancelamentos()
+
+    if data in bloqueios:
+        del bloqueios[data]
+        save_cancelamentos(bloqueios)
+        flash(f'Bloqueio do dia {data} removido com sucesso!', 'success')
+    else:
+        flash('Nenhum bloqueio encontrado para esta data.', 'warning')
+
+    return redirect(url_for('gerenciar_bloqueios'))
 
 @app.route('/remover_feriado/<data>')
 @login_required

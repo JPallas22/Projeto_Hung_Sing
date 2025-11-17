@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}Cadastrar Novo Aluno{% endblock %}
+{% block title %}Editar Aluno{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-12">
         <div class="logo-title">Editar Cadastro do Aluno</div>
+
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
@@ -14,119 +15,101 @@
             {% endfor %}
         {% endif %}
         {% endwith %}
+
         <div class="card p-4">
             <form method="post" action="{{ url_for('editar_aluno', aluno_id=aluno.id) }}">
                 <div class="row g-3">
+
                     <div class="col-md-3">
                         <label class="form-label">Número do Aluno*</label>
-                        <input type="text" class="form-control" name="numero_aluno" required>
+                        <input type="text" class="form-control" name="numero_aluno" value="{{ aluno.numero_aluno }}" required>
                     </div>
 
                     <div class="col-md-5">
                         <label class="form-label">Nome*</label>
-                        <input type="text" class="form-control" name="nome" required>
+                        <input type="text" class="form-control" name="nome" value="{{ aluno.nome }}" required>
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label">Código de Acesso*</label>
-                        <input type="text" class="form-control" name="codigo_acesso" required>
+                        <label class="form-label">Código de Acesso (deixe em branco se não quiser alterar)</label>
+                        <input type="text" class="form-control" name="codigo_acesso">
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">CPF*</label>
-                        <input type="text" class="form-control" name="cpf" required>
+                        <input type="text" class="form-control" name="cpf" value="{{ aluno.cpf }}" required>
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">Data de Nascimento*</label>
-                        <input type="date" class="form-control" name="data_nascimento" required>
+                        <input type="date" class="form-control" name="data_nascimento" value="{{ aluno.data_nascimento }}" required>
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">Email*</label>
-                        <input type="email" class="form-control" name="email" required>
+                        <input type="email" class="form-control" name="email" value="{{ aluno.email }}" required>
                     </div>
 
                     <div class="col-md-2">
                         <label class="form-label">Celular*</label>
-                        <input type="text" class="form-control" name="telefone" required>
+                        <input type="text" class="form-control" name="telefone" value="{{ aluno.telefone }}" required>
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">Faixa*</label>
                         <select class="form-select" name="faixa" required>
+                            {% set faixas = ["Branca","Amarela","Laranja","Jade","Verde","Roxa","Vermelha","Marrom Claro","Marrom Escuro","Preta","Preta 1 Grau","Preta 2 Grau","Preta 3 Grau","Preta 4 Grau","Preta 5 Grau"] %}
                             <option value="">Selecione</option>
-                            <option value="Branca">Branca</option>
-                            <option value="Amarela">Amarela</option>
-                            <option value="Laranja">Laranja</option>
-                            <option value="Jade">Jade</option>
-                            <option value="Verde">Verde</option>
-                            <option value="Roxa">Roxa</option>
-                            <option value="Vermelha">Vermelha</option>
-                            <option value="Marrom Claro">Marrom Claro</option>
-                            <option value="Marrom Escuro">Marrom Escuro</option>
-                            <option value="Preta">Preta</option>
-                            <option value="Preta 1 Grau">Preta 1 Grau</option>
-                            <option value="Preta 2 Grau">Preta 2 Grau</option>
-                            <option value="Preta 3 Grau">Preta 3 Grau</option>
-                            <option value="Preta 4 Grau">Preta 4 Grau</option>
-                            <option value="Preta 5 Grau">Preta 5 Grau</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Plano*</label>
-                        <select class="form-select" name="faixa" required>
-                            <option value="">Selecione</option>
-                            <option value="Adulto">Adulto</option>
-                            <option value="Tigre">Tigre</option>
-                            <option value="Infantil">Infantil</option>
+                            {% for f in faixas %}
+                                <option value="{{ f }}" {% if aluno.faixa == f %}selected{% endif %}>{{ f }}</option>
+                            {% endfor %}
                         </select>
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">Idade</label>
-                        <input type="number" class="form-control" name="idade">
+                        <input type="number" class="form-control" name="idade" value="{{ aluno.idade }}">
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">Endereço</label>
-                        <input type="text" class="form-control" name="endereco">
+                        <input type="text" class="form-control" name="endereco" value="{{ aluno.endereco }}">
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">Cidade</label>
-                        <input type="text" class="form-control" name="cidade">
+                        <input type="text" class="form-control" name="cidade" value="{{ aluno.cidade }}">
                     </div>
 
                     <div class="col-md-2">
                         <label class="form-label">Estado</label>
-                        <input type="text" class="form-control" name="estado">
+                        <input type="text" class="form-control" name="estado" value="{{ aluno.estado }}">
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">Nome do Pai</label>
-                        <input type="text" class="form-control" name="nome_pai">
+                        <input type="text" class="form-control" name="nome_pai" value="{{ aluno.nome_pai }}">
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">Nome da Mãe</label>
-                        <input type="text" class="form-control" name="nome_mae">
+                        <input type="text" class="form-control" name="nome_mae" value="{{ aluno.nome_mae }}">
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">RG</label>
-                        <input type="text" class="form-control" name="rg">
+                        <input type="text" class="form-control" name="rg" value="{{ aluno.rg }}">
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">Estado Civil</label>
-                        <input type="text" class="form-control" name="estado_civil">
+                        <input type="text" class="form-control" name="estado_civil" value="{{ aluno.estado_civil }}">
                     </div>
-                </div>
+
                 </div>
                 <div class="mt-4 d-flex justify-content-end gap-2">
-                    <button type="submit" class="btn btn-primary">Cadastrar</button>
-                    <a href="{{ url_for('admin_painel') }}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                    <a href="{{ url_for('listar_alunos') }}" class="btn btn-secondary">Cancelar</a>
                 </div>
             </form>
         </div>
