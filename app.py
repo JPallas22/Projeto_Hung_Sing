@@ -387,6 +387,13 @@ def cadastrar_horario():
             horarios_liberados = bloqueios[data_hoje_str]
             horarios = [h for h in horarios if h.hora in horarios_liberados]
 
+        # Verificar se o aluno já tem agendamento neste dia
+        agendamentos_existentes = Agendamento.query.filter_by(aluno_id=aluno.id).all()
+        tem_agendamento_hoje = any(
+            ag.horario.dia_semana == dia_disponivel 
+            for ag in agendamentos_existentes
+        )
+
         return render_template(
             'cadastrar_horario.html',
             aluno=aluno,
@@ -394,7 +401,8 @@ def cadastrar_horario():
             DIA_DISPONIVEL=dia_disponivel,
             DIA_LABEL=label_semana_dia(dia_disponivel, hoje.date()),
             CUTOFF_HOUR=CUTOFF_HOUR,
-            NOW_HOUR=hoje.hour
+            NOW_HOUR=hoje.hour,
+            tem_agendamento_hoje=tem_agendamento_hoje
         )
 
     elif request.method == 'POST':
@@ -431,6 +439,16 @@ def cadastrar_horario():
         ja_existe = Agendamento.query.filter_by(aluno_id=aluno_id, horario_id=horario.id).first()
         if ja_existe:
             flash('Você já possui um agendamento nesse horário!', 'warning')
+            return redirect(url_for('meus_agendamentos', aluno_id=aluno_id))
+
+        # Verificar se o aluno já tem outro agendamento no mesmo dia
+        agendamentos_dia = Agendamento.query.filter_by(aluno_id=aluno_id).all()
+        tem_agendamento_mesmo_dia = any(
+            ag.horario.dia_semana == dia_semana 
+            for ag in agendamentos_dia
+        )
+        if tem_agendamento_mesmo_dia:
+            flash('Você já possui um agendamento neste dia! Não é permitido agendar mais de uma aula no mesmo dia.', 'danger')
             return redirect(url_for('meus_agendamentos', aluno_id=aluno_id))
 
         agendamento = Agendamento(aluno_id=aluno_id, horario_id=horario.id)

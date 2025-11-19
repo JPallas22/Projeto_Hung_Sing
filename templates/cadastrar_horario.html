@@ -19,7 +19,8 @@
         <div class="alert alert-info">
             <strong>Regras de Agendamento:</strong><br>
             • Aulas no mesmo dia (segunda a sexta) podem ser agendadas até <strong>14h</strong>.<br>
-            • Aulas de <strong>sábado</strong> só podem ser agendadas na <strong>sexta-feira</strong>, entre <strong>16h e 20h</strong>.
+            • Aulas de <strong>sábado</strong> só podem ser agendadas na <strong>sexta-feira</strong>, entre <strong>16h e 20h</strong>.<br>
+            • <strong>Apenas uma aula por dia</strong> pode ser agendada.
         </div>
 
         {% if DIA_DISPONIVEL %}
@@ -28,8 +29,16 @@
                 Dia disponível para agendamento: <strong>{{ DIA_LABEL }}</strong>
             </h5>
 
-
-            {% if horarios %}
+            {% if tem_agendamento_hoje %}
+            <div class="alert alert-warning text-center">
+                <strong>⚠️ Você já possui um agendamento para {{ DIA_DISPONIVEL }}!</strong><br>
+                Não é permitido agendar mais de uma aula no mesmo dia.
+            </div>
+            <div class="text-center mt-3">
+                <a href="{{ url_for('meus_agendamentos', aluno_id=aluno.id) }}" class="btn btn-primary">Ver Meus Agendamentos</a>
+                <a href="{{ url_for('acessar_aluno', aluno_id=aluno.id) }}" class="btn btn-secondary">Voltar</a>
+            </div>
+            {% elif horarios %}
             <form method="post" action="{{ url_for('cadastrar_horario') }}">
                 <input type="hidden" name="aluno_id" value="{{ aluno.id }}">
                 <input type="hidden" name="dia_semana" value="{{ DIA_DISPONIVEL }}">
@@ -53,6 +62,9 @@
             {% else %}
             <div class="alert alert-warning text-center">
                 Nenhum horário disponível para {{ DIA_DISPONIVEL }}.
+            </div>
+            <div class="text-center mt-3">
+                <a href="{{ url_for('acessar_aluno', aluno_id=aluno.id) }}" class="btn btn-secondary">Voltar</a>
             </div>
             {% endif %}
         </div>
